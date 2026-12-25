@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прости меня</title>
+<style>
+:root{
+  --rose:#e0447f; --rose-dark:#b02a5e; --rose-soft:#f8a8c6; --rose-pale:#ffe3ee;
+  --gold:#c99a3f; --plum:#5d2a3a; --plum-soft:#7c4256;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PT Sans",Arial,sans-serif; color:var(--plum);
+  background:linear-gradient(175deg,#ffeaf1 0%,#ffd9e6 45%,#ffc9dd 100%);
+  min-height:100vh; overflow-x:hidden;
+}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif}
+body.shake{animation:shake .55s}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-9px,4px)} 40%{transform:translate(8px,-6px)}
+  60%{transform:translate(-7px,-3px)} 80%{transform:translate(6px,5px)}
+}
+/* ---------- лепестки ---------- */
+.petal{
+  position:fixed; top:-6%; background:#f6a9c7; opacity:.75;
+  border-radius:70% 0 70% 0; pointer-events:none; z-index:1;
+  animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(115vh) rotate(560deg)}}
+/* ---------- меню ---------- */
+header#top{
+  position:fixed; top:10px; left:50%; transform:translateX(-50%);
+  width:min(760px,calc(100% - 20px)); z-index:30;
+  background:rgba(255,255,255,.6); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(224,68,127,.18); border-radius:999px;
+  padding:9px 20px; display:flex; align-items:center; justify-content:space-between;
+  box-shadow:0 6px 24px rgba(176,42,94,.14);
+}
+.logo{display:flex; align-items:center; gap:8px; font-family:Georgia,serif; font-weight:bold; color:var(--rose-dark); font-size:17px; text-decoration:none}
+.logo svg{width:26px; height:26px}
+#burger{display:none; background:none; border:none; cursor:pointer; padding:6px}
+#burger span{display:block; width:22px; height:2.5px; background:var(--rose-dark); margin:4.5px 0; border-radius:2px; transition:.3s}
+#burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#burger.open span:nth-child(2){opacity:0}
+#burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+nav#menu{display:flex; gap:4px}
+nav#menu a{
+  position:relative; color:var(--plum-soft); text-decoration:none; font-size:14.5px;
+  padding:7px 11px; border-radius:9px; transition:.25s;
+}
+nav#menu a::after{
+  content:""; position:absolute; left:11px; right:11px; bottom:2px; height:2.5px; border-radius:2px;
+  background:linear-gradient(90deg,var(--rose),var(--gold));
+  transform:scaleX(0); transform-origin:left; transition:transform .3s;
+}
+nav#menu a:hover::after, nav#menu a.active::after{transform:scaleX(1)}
+nav#menu a.active{color:var(--rose-dark)}
+@media (max-width:760px){
+  #burger{display:block}
+  nav#menu{
+    position:absolute; top:calc(100% + 8px); left:0; right:0; flex-direction:column;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(14px);
+    border:1px solid rgba(224,68,127,.18); border-radius:18px; padding:10px;
+    opacity:0; pointer-events:none; transform:translateY(-8px); transition:.3s;
+  }
+  nav#menu.open{opacity:1; pointer-events:auto; transform:translateY(0)}
+}
+/* ---------- разделы ---------- */
+main{max-width:860px; margin:0 auto; padding:0 18px 60px; position:relative; z-index:2}
+section{padding-top:96px}
+.reveal{opacity:0; transform:translateY(34px); transition:opacity .8s, transform .8s}
+.reveal.show{opacity:1; transform:none}
+.hero{
+  min-height:92vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; padding-top:60px;
+}
+.hero .kicker{font-size:15px; letter-spacing:.22em; text-transform:uppercase; color:var(--rose-dark); margin-bottom:14px}
+.hero h1{font-size:clamp(44px,9vw,84px); color:var(--rose-dark); text-shadow:0 3px 14px rgba(224,68,127,.25)}
+.hero .time{
+  margin-top:18px; font-family:Georgia,serif; font-size:clamp(30px,6vw,52px); color:var(--plum);
+}
+.hero .time b{color:var(--gold)}
+.hero p.lead{margin-top:16px; font-size:18px; max-width:520px; color:var(--plum-soft)}
+.roses-band{display:flex; justify-content:center; gap:6px; margin-top:26px}
+.roses-band svg{width:64px; height:96px}
+.scroll-hint{margin-top:34px; font-size:14px; color:var(--rose-dark); animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+h2{font-size:clamp(28px,5vw,40px); color:var(--rose-dark); margin-bottom:8px}
+.sec-sub{color:var(--plum-soft); margin-bottom:26px; font-size:16.5px}
+.card{
+  background:rgba(255,255,255,.72); border:1px solid rgba(224,68,127,.16); border-radius:20px;
+  padding:22px 24px; margin-bottom:16px; box-shadow:0 8px 26px rgba(176,42,94,.08);
+}
+.card h3{color:var(--rose-dark); font-size:19px; margin-bottom:7px; display:flex; align-items:center; gap:10px}
+.card h3 svg{width:22px; height:22px; flex:none}
+.card p{font-size:16px; line-height:1.55; color:var(--plum-soft)}
+/* письмо */
+.letter{
+  background:rgba(255,255,255,.78); border:1px solid rgba(224,68,127,.2); border-radius:22px;
+  padding:30px clamp(20px,5vw,44px); box-shadow:0 10px 30px rgba(176,42,94,.1);
+}
+.letter p{font-size:17px; line-height:1.65; margin-bottom:16px; color:var(--plum)}
+.letter p.sig{color:var(--rose-dark); font-family:Georgia,serif; font-size:19px; margin-top:22px}
+.letter .hl{color:var(--rose-dark); font-weight:bold}
+.letter .gold{color:var(--gold); font-weight:bold}
+/* замок */
+.lock-card{
+  text-align:center; padding:34px 22px;
+}
+.lock-emoji{margin-bottom:10px}
+.lock-card .inputs{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:18px 0 8px}
+.lock-card input{
+  width:150px; padding:13px 10px; font-size:19px; text-align:center; color:var(--plum);
+  border:1.5px solid #f0a7c3; border-radius:14px; background:#fff9fb; outline:none;
+  font-family:Georgia,serif;
+}
+.lock-card input:focus{border-color:var(--rose); box-shadow:0 0 0 4px rgba(224,68,127,.12)}
+.lock-card input.err{animation:wiggle .45s; border-color:#d33}
+@keyframes wiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.lock-msg{min-height:24px; font-size:14.5px; color:#c05070}
+.lock-hint{font-size:13.5px; color:var(--plum-soft); opacity:.8; margin-top:4px}
+/* секрет и лисички */
+#secretArea{display:none}
+#secretArea .secret-msg{font-size:17.5px; line-height:1.6; color:var(--plum)}
+#foxStage{display:flex; justify-content:center; align-items:flex-end; gap:4px; margin:26px 0 14px; flex-wrap:wrap}
+.fox-in{animation:runin .9s cubic-bezier(.2,.8,.3,1) both}
+.fox-wrap{animation:sway 1.3s ease-in-out infinite alternate}
+.fox{width:clamp(58px,11vw,88px); height:auto; animation:hop .55s ease-in-out infinite alternate}
+@keyframes runin{from{transform:translateX(-110vw)}to{transform:translateX(0)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.music-btn{
+  display:inline-flex; align-items:center; gap:8px; margin-top:8px;
+  background:rgba(255,255,255,.8); color:var(--rose-dark); border:1.5px solid var(--rose-soft);
+  border-radius:999px; padding:10px 20px; font-size:15px; cursor:pointer; font-family:inherit; transition:.25s;
+}
+.music-btn:hover{background:var(--rose-pale); transform:translateY(-2px)}
+/* ответ */
+.answer-card{text-align:center; padding:36px 22px}
+.answer-btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:20px}
+.btn{
+  font-family:inherit; font-size:17px; font-weight:bold; cursor:pointer; border:none; border-radius:999px;
+  padding:15px 34px; color:#fff; background:linear-gradient(120deg,var(--rose),var(--rose-dark));
+  box-shadow:0 8px 22px rgba(176,42,94,.3); transition:.25s;
+}
+.btn:hover{transform:translateY(-3px); box-shadow:0 12px 28px rgba(176,42,94,.4)}
+.btn.ghost{background:rgba(255,255,255,.85); color:var(--plum-soft); border:1.5px solid #f0a7c3; box-shadow:none}
+.btn.ghost:hover{background:#fff}
+.btn.no{background:linear-gradient(120deg,#9aa0a6,#6b7075)}
+.answer-panel{display:none; margin-top:26px}
+.answer-panel .big{font-family:Georgia,serif; font-size:clamp(20px,4vw,27px); color:var(--rose-dark); line-height:1.45; margin-bottom:10px}
+.answer-panel p{color:var(--plum-soft); font-size:16px; line-height:1.55}
+.call-btn{
+  display:inline-block; margin-top:22px; text-decoration:none; font-family:inherit;
+  font-size:clamp(18px,4vw,24px); font-weight:bold; color:#fff;
+  background:linear-gradient(120deg,var(--rose),var(--rose-dark));
+  border-radius:999px; padding:20px 46px; box-shadow:0 10px 30px rgba(176,42,94,.4); transition:.25s;
+  animation:heartbeat 1.4s ease-in-out infinite;
+}
+.call-btn:hover{transform:scale(1.05)}
+@keyframes heartbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(1)}36%{transform:scale(1.05)}48%{transform:scale(1)}}
+/* сердечки */
+.flyheart{
+  position:fixed; font-size:26px; color:var(--rose); pointer-events:none; z-index:60;
+  animation:flyup 2.4s ease-out forwards;
+}
+@keyframes flyup{
+  0%{transform:translate(0,0) scale(.6) rotate(0); opacity:1}
+  100%{transform:translate(var(--dx),-78vh) scale(1.7) rotate(var(--rot)); opacity:0}
+}
+/* трещины */
+#crackLayer{position:fixed; inset:0; pointer-events:none; z-index:50}
+#crackLayer polyline{fill:none; stroke:rgba(72,20,36,.6); stroke-linecap:round}
+#crackLayer.show polyline{animation:crackin .5s ease-out both}
+@keyframes crackin{from{opacity:0}to{opacity:1}}
+/* разбитый экран */
+#broken{
+  position:fixed; inset:0; z-index:80; display:none; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; gap:18px;
+  background:radial-gradient(circle at 50% 35%,#3a222c 0%,#241318 60%,#170c10 100%);
+  color:#f3dbe4; padding:26px;
+}
+#broken .grey-rose{width:110px; height:auto; filter:grayscale(1) brightness(1.3); opacity:.9}
+#broken .msg{font-family:Georgia,serif; font-size:clamp(19px,4.5vw,26px); line-height:1.55; max-width:620px}
+#broken .msg .codeword{color:#f6b6cd; font-weight:bold; border-bottom:2px dotted #f6b6cd; padding-bottom:2px}
+#broken .tel{color:#f6b6cd; font-size:17px}
+#broken .tel a{color:#ffd3e4; font-weight:bold; text-decoration:none; border-bottom:1.5px solid rgba(255,211,228,.5)}
+#broken .hint{font-size:13.5px; color:#a98a97; margin-top:8px}
+footer{position:relative; z-index:2; text-align:center; padding:30px 18px 40px; font-size:13.5px; color:var(--plum-soft)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="roseSym" viewBox="0 0 100 150">
+      <path d="M50,78 C46,100 49,118 50,146" stroke="#4c8a4f" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M50,108 C36,104 26,108 20,118 C32,122 44,118 50,108 Z" fill="#5da35f"/>
+      <path d="M50,124 C62,120 72,124 78,132 C68,137 57,133 50,124 Z" fill="#4c8a4f"/>
+      <g>
+        <circle cx="50" cy="52" r="24" fill="#e8608f"/>
+        <circle cx="34" cy="46" r="13" fill="#ef79a3"/>
+        <circle cx="63" cy="44" r="13" fill="#ef79a3"/>
+        <circle cx="38" cy="62" r="12" fill="#ef79a3"/>
+        <circle cx="61" cy="61" r="12" fill="#e8608f"/>
+        <circle cx="50" cy="52" r="14" fill="#f39bc0"/>
+        <path d="M50,52 C44,47 43,39 49,36 C56,33 62,38 61,45 C60,50 55,53 50,52 Z" fill="#f7b6ce"/>
+        <path d="M50,52 C47,48 48,43 52,42" stroke="#d9538a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="52" cy="46" r="2.6" fill="#c13a6e"/>
+      </g>
+    </symbol>
+    <symbol id="foxSym" viewBox="0 0 130 92">
+      <path d="M30,66 C14,70 6,62 4,52 C18,50 28,54 34,58 Z" fill="#f09a3e"/>
+      <circle cx="12" cy="57" r="7" fill="#fff4ea"/>
+      <ellipse cx="62" cy="60" rx="34" ry="19" fill="#f09a3e"/>
+      <ellipse cx="60" cy="66" rx="24" ry="11" fill="#fff4ea"/>
+      <rect x="42" y="72" width="7" height="16" rx="3.5" fill="#3a2418"/>
+      <rect x="54" y="74" width="7" height="14" rx="3.5" fill="#3a2418"/>
+      <rect x="70" y="74" width="7" height="14" rx="3.5" fill="#3a2418"/>
+      <rect x="82" y="72" width="7" height="16" rx="3.5" fill="#3a2418"/>
+      <path d="M84,44 L96,22 L104,42 Z" fill="#f09a3e"/>
+      <path d="M88,42 L95,30 L99,41 Z" fill="#3a2418"/>
+      <path d="M104,46 L116,26 L122,46 Z" fill="#f09a3e"/>
+      <path d="M107,44 L114,34 L118,45 Z" fill="#3a2418"/>
+      <circle cx="104" cy="44" r="17" fill="#f09a3e"/>
+      <ellipse cx="104" cy="50" rx="10" ry="8" fill="#fff4ea"/>
+      <path d="M94,38 C95,35 99,34 101,36" stroke="#3a2418" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M110,36 C112,34 116,35 117,38" stroke="#3a2418" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="111" cy="51" r="2.4" fill="#3a2418"/>
+      <path d="M96,58 C99,61 106,61 110,58" stroke="#3a2418" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header id="top">
+  <a class="logo" href="#home">
+    <svg viewBox="0 0 100 150"><use href="#roseSym"/></svg> Для тебя
+  </a>
+  <button id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+  <nav id="menu">
+    <a href="#home" class="active">Начало</a>
+    <a href="#letter">Письмо</a>
+    <a href="#understand">Что я понял</a>
+    <a href="#promises">Обещания</a>
+    <a href="#time">Наше время</a>
+    <a href="#answer">Ответ</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="kicker">письмо, которое я боялся написать</div>
+    <h1>Прости меня</h1>
+    <div class="time">14:02 &nbsp;·&nbsp; 22 июня <b>2026</b></div>
+    <p class="lead">Пролистай вниз. Здесь всё, что я не сказал тебе вживую — и кустовые розы, твои любимые.</p>
+    <div class="roses-band">
+      <svg viewBox="0 0 100 150"><use href="#roseSym"/></svg>
+      <svg viewBox="0 0 100 150"><use href="#roseSym"/></svg>
+      <svg viewBox="0 0 100 150"><use href="#roseSym"/></svg>
+      <svg viewBox="0 0 100 150"><use href="#roseSym"/></svg>
+      <svg viewBox="0 0 100 150"><use href="#roseSym"/></svg>
+    </div>
+    <div class="scroll-hint">↓ прокрути вниз</div>
+  </section>
+
+  <section id="letter">
+    <div class="reveal">
+      <h2>Письмо</h2>
+      <p class="sec-sub">Прочитай до конца, пожалуйста. Это не оправдания — это чистая правда.</p>
+      <div class="letter">
+        <p>Привет. Это письмо — самое трудное, что я делал. Я писал его сотню раз и каждый раз стирал, потому что всё звучало как отговорки. Поэтому говорю просто.</p>
+        <p><span class="hl">Это ушёл я. Это я тебя бросил</span> — и никакие «так сложилось», «обстоятельства» и «сам не понимаю, что на меня нашло» этого не отменяют. Виноват только я, и мне правда жаль. Не «жаль, что так вышло», а так, что не спится.</p>
+        <p>Я ломал то, что беречь должен был. А ты — единственный человек, с которым «дом» был настоящим домом. Когда тебя не стало рядом, я понял это за день.</p>
+        <p>Про сайт, на котором ты это читаешь. Я делал его очень долго. Всё падало, ломалось, переделывал раз двадцать. Было тяжело — но это единственное, что я смог. Если бы я умел больше — вырастил бы тебе целый сад кустовых роз. Всю клумбу города, если бы получилось.</p>
+        <p>Я не прошу вернуть то, что было. Прошу об одном шансе — построить то, чего у нас ещё не было: где я слушаю раньше, чем спорю, и дорожу тобой каждый день, а не по праздникам.</p>
+        <p><span class="hl">Ты заслуживаешь самую настоящую любовь.</span> Я хочу научиться её давать.</p>
+        <p class="sig">— твой, который всё понял (почти слишком поздно, но вовремя, чтобы исправить)</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="understand">
+    <div class="reveal">
+      <h2>Что я понял</h2>
+      <p class="sec-sub">Пока тебя не было рядом, до меня дошло вот что.</p>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9zm-1 13v-2h2v2h-2zm0-4V7h2v5h-2z" fill="#e0447f"/></svg>Мне было важнее победить в споре</h3>
+        <p>Чем тебя услышать. Это глупо — спор я «выиграл», а проиграл гораздо больше. Теперь слушаю раньше, чем спорю.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#e0447f" stroke-width="2"/><path d="M12 7v5l4 2" stroke="#e0447f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Я тянул с тем, что было важно</h3>
+        <p>«Потом» — это когда уже поздно. Хватит мне «потом».</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.6 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z" fill="#e0447f"/></svg>Я думал, что ты будешь всегда</h3>
+        <p>А надо было не думать — а беречь. Каждый день. Во вторник, в дождь, в усталость. Мелочи — и есть любовь.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="promises">
+    <div class="reveal">
+      <h2>Что я буду делать иначе</h2>
+      <p class="sec-sub">Обещание без действий — это просто воздух. Вот мои действия, каждый можно проверить.</p>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#e0447f" stroke-width="2"/><path d="M7.5 12.5l3 3 6-7" stroke="#e0447f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Говорить сразу</h3>
+        <p>Любая обида и любой вопрос — обсуждаются в тот же день. Скажу сразу, а не буду молчать три дня и ставить «прочитано».</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#e0447f" stroke-width="2"/><path d="M7.5 12.5l3 3 6-7" stroke="#e0447f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Признавать ошибки без «но»</h3>
+        <p>Ни одного «извини, но ты сама…». Извинение — это просто извинение. Точка.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#e0447f" stroke-width="2"/><path d="M7.5 12.5l3 3 6-7" stroke="#e0447f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Беречь каждый день</h3>
+        <p>Не по праздникам, а во вторник, в дождь, в усталость. Мелочи — и есть любовь.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#e0447f" stroke-width="2"/><path d="M7.5 12.5l3 3 6-7" stroke="#e0447f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Дать тебе пространство</h3>
+        <p>Твой темп, твоё «да» и твоё «мне нужно подумать» — это тоже уважение, а не слабость с моей стороны.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="time">
+    <div class="reveal">
+      <h2>Наше время</h2>
+      <p class="sec-sub">Ты помнишь его так же хорошо, как я. Набери — и увидишь, что спрятано за замком.</p>
+      <div class="card lock-card" id="lockArea">
+        <div class="lock-emoji">
+          <svg width="54" height="54" viewBox="0 0 54 54">
+            <rect x="11" y="24" width="32" height="24" rx="7" fill="#c99a3f"/>
+            <path d="M19 24v-6a8 8 0 0 1 16 0v6" stroke="#a3762c" stroke-width="4.5" fill="none"/>
+            <circle cx="27" cy="35" r="3.4" fill="#5d2a3a"/><rect x="25.6" y="35" width="2.8" height="7" rx="1.4" fill="#5d2a3a"/>
+          </svg>
+        </div>
+        <div class="inputs">
+          <input id="lockTime" placeholder="14:02" maxlength="5" inputmode="numeric" aria-label="Время">
+          <input id="lockDate" placeholder="22.06.2026" maxlength="10" inputmode="numeric" aria-label="Дата">
+        </div>
+        <button class="btn" id="btn-unlock">Открыть замок</button>
+        <div class="lock-msg" id="lockMsg"></div>
+        <div class="lock-hint">четыре цифры — точка — восемь цифр</div>
+      </div>
+
+      <div class="card" id="secretArea">
+        <p class="secret-msg">Ты открыла. Значит, помнишь — так же, как помню я. Это время принадлежит только нам двоим, и я храню его с того самого дня. <b>Эти лисички — самые весёлые на свете, они танцуют только для тебя.</b> Как и я, если дашь шанс.</p>
+        <div id="foxStage" aria-hidden="true"></div>
+        <button class="music-btn" id="btn-music">♫ Выключить музыку</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="answer">
+    <div class="reveal">
+      <h2>Ответ</h2>
+      <p class="sec-sub">Какой бы он ни был — я приму его. Это твой выбор, а не мой.</p>
+      <div class="card answer-card">
+        <p style="font-family:Georgia,serif; font-size:clamp(22px,4.5vw,30px); color:var(--rose-dark); margin-bottom:6px">Дашь мне ещё один шанс?</p>
+        <div class="answer-btns">
+          <button class="btn" id="btn-yes">Да ❤</button>
+          <button class="btn ghost" id="btn-think">Мне нужно подумать</button>
+          <button class="btn no" id="btn-no">Нет</button>
+        </div>
+        <div class="answer-panel" id="answer-yes">
+          <p class="big">Спасибо. Просто — спасибо.</p>
+          <p>Тогда позвони мне — прямо сейчас. Не жди, когда я наберу первым: этот звонок — твой. Я возьму трубку с первого гудка.</p>
+          <a class="call-btn" href="tel:+79194685952">📞 Позвонить мне</a>
+          <p style="margin-top:12px; font-size:14.5px">+7 919 468-59-52</p>
+        </div>
+        <div class="answer-panel" id="answer-think">
+          <p class="big">Хорошо. Думай сколько нужно.</p>
+          <p>Я никуда не денусь. И торопить не буду — уже наловчился с «потом», теперь умею ждать.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>сделано руками, в полночь, из роз и надежды</footer>
+
+<div id="crackLayer"><svg id="crackSvg" width="100%" height="100%"></svg></div>
+
+<div id="broken">
+  <svg class="grey-rose" viewBox="0 0 100 150"><use href="#roseSym"/></svg>
+  <p class="msg">Хорошо. Честный ответ — это тоже ответ.<br>Сайт разлетелся вместе с моим «прости». Прости меня — ещё раз, за всё. По-настоящему. Будь счастлива.</p>
+  <p class="msg" style="font-size:clamp(16px,3.5vw,20px)">Если хочешь, чтобы я перестал тебя мучать — <a href="tel:+79194685952">позвони мне</a><br>или напиши кодовое слово <span class="codeword">эд4м</span>.<br>Увижу его — остановлюсь сразу. Обещаю.</p>
+  <p class="hint">обнови страницу — сайт соберётся обратно, но решение всё равно твоё</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* лепестки */
+var petalTimer = setInterval(function(){
+  if(document.hidden) return;
+  if(document.body.classList.contains("shake") || document.getElementById("broken").style.display === "flex") { clearPetals(); return; }
+  if(document.querySelectorAll(".petal").length > 26) return;
+  spawnPetal();
+}, 550);
+function spawnPetal(){
+  if(reduced) return;
+  var p = document.createElement("span");
+  p.className = "petal";
+  var s = 10 + Math.random()*10;
+  p.style.width = s + "px"; p.style.height = s + "px";
+  p.style.left = Math.random()*100 + "vw";
+  p.style.animationDuration = (7 + Math.random()*9) + "s";
+  p.style.animationDelay = "-" + Math.random()*8 + "s";
+  p.style.opacity = 0.45 + Math.random()*0.35;
+  document.body.appendChild(p);
+}
+for(var i=0;i<10;i++) spawnPetal();
+function clearPetals(){
+  document.querySelectorAll(".petal").forEach(function(p){ p.remove(); });
+  clearInterval(petalTimer);
+}
+
+/* меню */
+var burger = document.getElementById("burger");
+var menu = document.getElementById("menu");
+burger.addEventListener("click", function(){ burger.classList.toggle("open"); menu.classList.toggle("open"); });
+menu.addEventListener("click", function(e){ if(e.target.tagName === "A"){ burger.classList.remove("open"); menu.classList.remove("open"); } });
+
+var links = menu.querySelectorAll("a");
+var spy = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      links.forEach(function(l){ l.classList.toggle("active", l.getAttribute("href") === "#" + en.target.id); });
+    }
+  });
+},{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("main section").forEach(function(s){ spy.observe(s); });
+
+/* появление блоков */
+var rev = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("show"); rev.unobserve(en.target); } });
+},{threshold:0.12});
+document.querySelectorAll(".reveal").forEach(function(el){ rev.observe(el); });
+
+/* замок */
+var lockMsg = document.getElementById("lockMsg");
+function tryUnlock(){
+  var t = document.getElementById("lockTime").value.trim().replace(/\s/g,"");
+  var d = document.getElementById("lockDate").value.trim().replace(/\s/g,"");
+  if(t === "14:02" && d === "22.06.2026"){
+    lockMsg.textContent = "";
+    document.getElementById("lockArea").style.display = "none";
+    var sa = document.getElementById("secretArea");
+    sa.style.display = "block";
+    buildFoxes();
+    sa.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"center"});
+    startMusic();
+  } else {
+    lockMsg.textContent = "Почти… попробуй ещё";
+    var bad = (t !== "14:02") ? document.getElementById("lockTime") : document.getElementById("lockDate");
+    bad.classList.remove("err"); void bad.offsetWidth; bad.classList.add("err");
+  }
+}
+document.getElementById("btn-unlock").addEventListener("click", tryUnlock);
+document.getElementById("lockTime").addEventListener("keydown", function(e){ if(e.key === "Enter") tryUnlock(); });
+document.getElementById("lockDate").addEventListener("keydown", function(e){ if(e.key === "Enter") tryUnlock(); });
+
+/* лисички */
+function buildFoxes(){
+  var stage = document.getElementById("foxStage");
+  if(stage.children.length) return;
+  for(var i=0;i<6;i++){
+    var inn = document.createElement("div"); inn.className = "fox-in";
+    inn.style.animationDelay = (i*0.16) + "s";
+    var wrap = document.createElement("div"); wrap.className = "fox-wrap";
+    wrap.style.animationDelay = "-" + (i*0.22) + "s";
+    var f = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    f.setAttribute("class","fox"); f.setAttribute("viewBox","0 0 130 92");
+    var u = document.createElementNS("http://www.w3.org/2000/svg","use");
+    u.setAttribute("href","#foxSym"); f.appendChild(u);
+    wrap.appendChild(f); inn.appendChild(wrap); stage.appendChild(inn);
+  }
+}
+
+/* музыка */
+var audioCtx = null, musicOn = false, musicTimer = null;
+function freq(m){ return 440 * Math.pow(2,(m-69)/12); }
+function playNote(m, t, dur, type, vol){
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq(m);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+var melody = [76,79,81,79,76,72,74,76,74,72,69,72,74,76,74,72];
+var bass = [48,45,41,43];
+var step = 0.27, beat = step*4;
+function playLoop(){
+  if(!musicOn) return;
+  try{
+    var t0 = audioCtx.currentTime + 0.06;
+    melody.forEach(function(m,i){ if(m) playNote(m, t0 + i*step, step*0.9, "square", 0.05); });
+    bass.forEach(function(m,i){ playNote(m, t0 + i*beat, beat*0.85, "triangle", 0.07); });
+  }catch(e){}
+  musicTimer = setTimeout(playLoop, (melody.length*step + 0.35)*1000);
+}
+var musicBtn = document.getElementById("btn-music");
+musicBtn.addEventListener("click", function(){
+  musicOn = !musicOn;
+  if(musicOn){
+    if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ musicOn=false; return; } }
+    if(audioCtx.state === "suspended"){ try{ audioCtx.resume(); }catch(e){} }
+    playLoop();
+    musicBtn.textContent = "♫ Выключить музыку";
+  } else {
+    clearTimeout(musicTimer);
+    musicBtn.textContent = "♫ Включить музыку";
+  }
+});
+
+/* сердечки */
+function burstHearts(cx, cy){
+  if(reduced) return;
+  for(var i=0;i<40;i++){
+    var h = document.createElement("span");
+    h.className = "flyheart"; h.textContent = "♥";
+    h.style.left = cx + "px"; h.style.top = cy + "px";
+    h.style.fontSize = (14 + Math.random()*24) + "px";
+    h.style.color = ["#e0447f","#f6a9c7","#c99a3f","#ef79a3"][i % 4];
+    h.style.setProperty("--dx", ((Math.random()-0.5)*70) + "vw");
+    h.style.setProperty("--rot", (Math.random()*80 - 40) + "deg");
+    h.style.animationDuration = (1.8 + Math.random()*1.4) + "s";
+    document.body.appendChild(h);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3600); })(h);
+  }
+}
+
+/* ответ */
+var panels = { yes: document.getElementById("answer-yes"), think: document.getElementById("answer-think") };
+function showPanel(key){
+  Object.keys(panels).forEach(function(k){ panels[k].style.display = "none"; });
+  panels[key].style.display = "block";
+  panels[key].scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"center"});
+}
+document.getElementById("btn-yes").addEventListener("click", function(e){
+  var r = e.currentTarget.getBoundingClientRect();
+  burstHearts(r.left + r.width/2, r.top + r.height/2);
+  showPanel("yes");
+});
+document.getElementById("btn-think").addEventListener("click", function(){ showPanel("think"); });
+
+/* трещины */
+function makeCracks(cx, cy){
+  var layer = document.getElementById("crackLayer");
+  var svg = document.getElementById("crackSvg");
+  svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+  svg.innerHTML = "";
+  for(var i=0;i<16;i++){
+    var ang = Math.random()*Math.PI*2;
+    var x = cx, y = cy, pts = x + "," + y;
+    var segs = 3 + Math.floor(Math.random()*3);
+    for(var s=0;s<segs;s++){
+      var len = 60 + Math.random()*160;
+      ang += (Math.random()-0.5)*1.1;
+      x += Math.cos(ang)*len; y += Math.sin(ang)*len;
+      pts += " " + x.toFixed(1) + "," + y.toFixed(1);
+    }
+    var pl = document.createElementNS("http://www.w3.org/2000/svg","polyline");
+    pl.setAttribute("points", pts);
+    pl.setAttribute("stroke-width", (1 + Math.random()*2.2).toFixed(1));
+    svg.appendChild(pl);
+  }
+  layer.classList.remove("show"); void layer.offsetWidth; layer.classList.add("show");
+}
+
+/* разрушение */
+var brokenShown = false;
+function shatter(btn){
+  if(brokenShown) return;
+  brokenShown = true;
+  var r = btn.getBoundingClientRect();
+  makeCracks(r.left + r.width/2, r.top + r.height/2);
+  document.body.classList.add("shake");
+  setTimeout(function(){ document.body.classList.remove("shake"); }, 600);
+  var parts = [];
+  var header = document.getElementById("top");
+  if(header) parts.push(header);
+  document.querySelectorAll("main section .reveal, footer").forEach(function(el){ parts.push(el); });
+  parts.forEach(function(el, i){
+    el.style.transition = "transform 1.3s cubic-bezier(.3,.7,.4,1), opacity 1.3s";
+    el.style.transitionDelay = (i*0.045) + "s";
+    el.style.transform = "translate(" + (Math.random()*420 - 210) + "px, 118vh) rotate(" + (Math.random()*220 - 110) + "deg)";
+    el.style.opacity = "0";
+  });
+  setTimeout(function(){
+    document.querySelectorAll("main section").forEach(function(s){ s.style.display = "none"; });
+    if(header) header.style.display = "none";
+    var f = document.querySelector("footer"); if(f) f.style.display = "none";
+    clearPetals();
+    var b = document.getElementById("broken");
+    b.style.display = "flex";
+  }, 1700);
+}
+document.getElementById("btn-no").addEventListener("click", function(e){ shatter(e.currentTarget); });
+})();
+</script>
+</body>
+</html>
